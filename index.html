@@ -51,9 +51,9 @@
         </div>
       </aside>
 
-      <main class="main-content" id="overview">
+      <main class="main-content">
         <header class="topbar">
-          <div class="breadcrumbs"><span>Dashboard</span><span class="breadcrumb-separator">/</span><strong>Ringkasan</strong></div>
+          <div class="breadcrumbs"><span>Dashboard</span><span class="breadcrumb-separator">/</span><strong id="breadcrumb-current">Ringkasan</strong></div>
           <div class="topbar-right">
             <span class="live-status"><span></span> Data simulasi</span>
             <div class="topbar-date" id="today-label">—</div>
@@ -63,8 +63,8 @@
         <section class="page-intro">
           <div>
             <p class="eyebrow">MONITORING PENJUALAN</p>
-            <h1>Halo, Tim Tuku <span aria-hidden="true">☕</span></h1>
-            <p class="intro-copy">Pantau performa dan tren penjualan kopi Tuku dalam satu tempat.</p>
+            <h1 id="page-title"><span id="page-title-text">Halo, Tim Tuku</span> <span class="title-emoji" id="page-emoji" aria-hidden="true">☕</span></h1>
+            <p class="intro-copy" id="page-description">Pantau performa dan tren penjualan kopi Tuku dalam satu tempat.</p>
           </div>
           <button class="export-button" id="export-button" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4"/></svg>
@@ -88,7 +88,7 @@
 
         <div class="error-banner" id="error-banner" role="alert" hidden></div>
 
-        <section class="kpi-grid" aria-label="Ringkasan metrik">
+        <section class="kpi-grid" data-views="overview" aria-label="Ringkasan metrik">
           <article class="kpi-card">
             <div class="kpi-top"><span class="kpi-label">Total pendapatan</span><span class="kpi-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM4 10h16M8 15h3"/><path d="M7 4h12v3"/></svg></span></div>
             <div class="kpi-value" id="revenue-value">—</div>
@@ -111,8 +111,8 @@
           </article>
         </section>
 
-        <section class="analytics-grid">
-          <article class="panel trend-panel" id="trend">
+        <section class="analytics-grid" data-views="overview trend">
+          <article class="panel trend-panel">
             <div class="panel-heading">
               <div><h2>Tren penjualan</h2><p id="trend-subtitle">Pergerakan pendapatan dari waktu ke waktu</p></div>
               <div class="chart-legend"><span class="legend-swatch"></span>Pendapatan</div>
@@ -120,7 +120,7 @@
             <div class="chart-summary"><strong id="trend-total">—</strong><span id="trend-caption">total pendapatan dalam periode</span></div>
             <div class="chart-container" id="trend-chart" role="img" aria-label="Grafik tren pendapatan"></div>
           </article>
-          <article class="panel category-panel">
+          <article class="panel category-panel" data-views="overview">
             <div class="panel-heading">
               <div><h2>Kontribusi kategori</h2><p>Komposisi pendapatan berdasarkan kategori</p></div>
               <button class="more-button" type="button" aria-label="Informasi kategori">···</button>
@@ -132,15 +132,15 @@
           </article>
         </section>
 
-        <section class="lower-grid">
-          <article class="panel products-panel" id="products">
+        <section class="lower-grid" data-views="overview">
+          <article class="panel products-panel">
             <div class="panel-heading">
               <div><h2>Produk terlaris</h2><p>Urutan produk berdasarkan jumlah terjual</p></div>
               <span class="unit-badge">Unit</span>
             </div>
             <div class="product-list" id="product-list"></div>
           </article>
-          <article class="panel transactions-panel" id="transactions">
+          <article class="panel transactions-panel">
             <div class="panel-heading">
               <div><h2>Transaksi terbaru</h2><p>Aktivitas penjualan yang tercatat</p></div>
               <a class="text-link" href="#transactions">Lihat semua <span aria-hidden="true">→</span></a>
@@ -154,6 +154,70 @@
             </div>
           </article>
         </section>
+        <section class="detail-grid" data-views="trend" hidden>
+          <article class="panel">
+            <div class="panel-heading">
+              <div><h2>Rincian per periode</h2><p id="period-subtitle">Penjualan per bulan</p></div>
+            </div>
+            <div class="table-wrap">
+              <table class="detail-table">
+                <thead><tr><th>PERIODE</th><th class="num">TRANSAKSI</th><th class="num">UNIT</th><th class="num">PENDAPATAN</th><th class="num">KONTRIBUSI</th></tr></thead>
+                <tbody id="period-rows"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <div><h2>Perbandingan cabang</h2><p>Performa penjualan setiap cabang</p></div>
+            </div>
+            <div class="table-wrap">
+              <table class="detail-table">
+                <thead><tr><th>CABANG</th><th class="num">TRANSAKSI</th><th class="num">UNIT</th><th class="num">PENDAPATAN</th><th class="num">KONTRIBUSI</th></tr></thead>
+                <tbody id="branch-rows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="detail-grid" data-views="products" hidden>
+          <article class="panel">
+            <div class="panel-heading">
+              <div><h2>Semua produk</h2><p>Diurutkan berdasarkan pendapatan tertinggi</p></div>
+            </div>
+            <div class="table-wrap">
+              <table class="detail-table">
+                <thead><tr><th>PRODUK</th><th class="num">TRANSAKSI</th><th class="num">UNIT</th><th class="num">PENDAPATAN</th><th class="num">KONTRIBUSI</th></tr></thead>
+                <tbody id="product-rows"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <div><h2>Kategori produk</h2><p>Performa penjualan setiap kategori</p></div>
+            </div>
+            <div class="table-wrap">
+              <table class="detail-table">
+                <thead><tr><th>KATEGORI</th><th class="num">TRANSAKSI</th><th class="num">UNIT</th><th class="num">PENDAPATAN</th><th class="num">KONTRIBUSI</th></tr></thead>
+                <tbody id="category-rows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="detail-grid" data-views="transactions" hidden>
+          <article class="panel">
+            <div class="panel-heading">
+              <div><h2>Semua transaksi</h2><p id="all-transactions-count">Memuat data...</p></div>
+            </div>
+            <div class="table-wrap">
+              <table class="detail-table">
+                <thead><tr><th>TANGGAL</th><th>PRODUK</th><th>KATEGORI</th><th>CABANG</th><th>PEMBAYARAN</th><th class="num">JUMLAH</th><th class="num">HARGA</th><th class="num">TOTAL</th></tr></thead>
+                <tbody id="all-transaction-rows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
         <footer class="page-footer"><span>© 2026 Kopi Tuku · Dashboard internal</span><span>Data diperbarui sesuai dataset</span></footer>
       </main>
     </div>

@@ -27,8 +27,38 @@ const elements = {
   productList: document.querySelector("#product-list"),
   transactionRows: document.querySelector("#transaction-rows"),
   emptyState: document.querySelector("#empty-state"),
+  periodRows: document.querySelector("#period-rows"),
+  periodSubtitle: document.querySelector("#period-subtitle"),
+  branchRows: document.querySelector("#branch-rows"),
+  productRows: document.querySelector("#product-rows"),
+  categoryRows: document.querySelector("#category-rows"),
+  allTransactionRows: document.querySelector("#all-transaction-rows"),
+  allTransactionsCount: document.querySelector("#all-transactions-count"),
   error: document.querySelector("#error-banner"),
   export: document.querySelector("#export-button")
+};
+
+const views = {
+  overview: {
+    menu: "Ringkasan",
+    title: "Halo, Tim Tuku",
+    description: "Pantau performa dan tren penjualan kopi Tuku dalam satu tempat."
+  },
+  trend: {
+    menu: "Tren penjualan",
+    title: "Tren penjualan",
+    description: "Lihat pergerakan pendapatan per periode dan bandingkan performa cabang."
+  },
+  products: {
+    menu: "Produk",
+    title: "Produk",
+    description: "Lihat performa penjualan setiap produk dan kategori."
+  },
+  transactions: {
+    menu: "Transaksi",
+    title: "Transaksi",
+    description: "Daftar lengkap transaksi penjualan sesuai filter."
+  }
 };
 
 let sales = [];
@@ -138,8 +168,8 @@ function renderTrend(rows) {
     return;
   }
 
-  const width = 720;
-  const height = 190;
+  const width = elements.trendChart.clientWidth || 720;
+  const height = elements.trendChart.clientHeight || 190;
   const left = 58;
   const right = 12;
   const top = 9;
@@ -270,6 +300,104 @@ function renderTransactions(rows) {
   elements.emptyState.hidden = latest.length > 0;
 }
 
+function fillTable(tbody, tableRows, numericFrom) {
+  tbody.replaceChildren();
+  tableRows.forEach((values) => {
+    const row = document.createElement("tr");
+    values.forEach((value, index) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      if (index >= numericFrom) cell.className = "num";
+      row.append(cell);
+    });
+    tbody.append(row);
+  });
+  if (!tableRows.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.className = "detail-empty";
+    cell.colSpan = tbody.parentElement.tHead.rows[0].cells.length;
+    cell.textContent = "Tidak ada data untuk filter ini.";
+    row.append(cell);
+    tbody.append(row);
+  }
+}
+
+function summarize(rows, keyFor) {
+  const groups = new Map();
+  rows.forEach((row) => {
+    const key = keyFor(row);
+    const group = groups.get(key) || { key, transactions: 0, units: 0, revenue: 0 };
+    group.transactions += 1;
+    group.units += row.jumlah;
+    group.revenue += row.jumlah * row.harga;
+    groups.set(key, group);
+  });
+  return [...groups.values()].sort((a, b) => b.revenue - a.revenue);
+}
+
+function fillSummary(tbody, groups, labelFor = (key) => key) {
+  const total = groups.reduce((sum, group) => sum + group.revenue, 0);
+  fillTable(tbody, groups.map((group) => [
+    labelFor(group.key),
+    numberFormat.format(group.transactions),
+    numberFormat.format(group.units),
+    rupiah.format(group.revenue),
+    `${total ? Math.round((group.revenue / total) * 100) : 0}%`
+  ]), 1);
+}
+
+function renderDetails(rows) {
+  const daily = elements.month.value !== "all";
+  const periods = summarize(rows, (row) => (daily ? row.tanggal : row.tanggal.slice(0, 7)))
+    .sort((a, b) => a.key.localeCompare(b.key));
+  elements.periodSubtitle.textContent = daily ? "Penjualan per hari yang memiliki transaksi" : "Penjualan per bulan";
+  fillSummary(elements.periodRows, periods, (key) => (daily
+    ? dateLabel(key, { day: "numeric", month: "long", year: "numeric" })
+    : `${monthNames[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`));
+  fillSummary(elements.branchRows, summarize(rows, (row) => row.cabang));
+  fillSummary(elements.productRows, summarize(rows, (row) => row.produk));
+  fillSummary(elements.categoryRows, summarize(rows, (row) => row.kategori));
+
+  elements.allTransactionsCount.textContent = `${numberFormat.format(rows.length)} transaksi, diurutkan dari yang terbaru`;
+  fillTable(elements.allTransactionRows, [...rows]
+    .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+    .map((row) => [
+      dateLabel(row.tanggal, { day: "numeric", month: "short", year: "numeric" }),
+      row.produk,
+      row.kategori,
+      row.cabang,
+      row.pembayaran || "—",
+      numberFormat.format(row.jumlah),
+      rupiah.format(row.harga),
+      rupiah.format(row.jumlah * row.harga)
+    ]), 5);
+}
+
+function showView() {
+  const hash = window.location.hash.slice(1);
+  const name = Object.hasOwn(views, hash) ? hash : "overview";
+  const view = views[name];
+  document.querySelector(".app-shell").dataset.view = name;
+  document.querySelectorAll("[data-views]").forEach((section) => {
+    section.hidden = !section.dataset.views.split(" ").includes(name);
+  });
+  document.querySelectorAll(".nav-item").forEach((item) => {
+    const active = item.getAttribute("href") === `#${name}`;
+    item.classList.toggle("is-active", active);
+    if (active) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  });
+  document.querySelector("#breadcrumb-current").textContent = view.menu;
+  document.querySelector("#page-title-text").textContent = view.title;
+  document.querySelector("#page-emoji").hidden = name !== "overview";
+  document.querySelector("#page-description").textContent = view.description;
+  document.title = `${view.menu} — Kopi Tuku`;
+  window.scrollTo(0, 0);
+  // Ukuran grafik mengikuti lebar halaman yang sedang aktif.
+  if (sales.length) renderTrend(filteredSales());
+}
+
 function render() {
   const rows = filteredSales();
   renderKpis(rows);
@@ -278,6 +406,7 @@ function render() {
   renderCategories(rows);
   renderProducts(rows);
   renderTransactions(rows);
+  renderDetails(rows);
 }
 
 function exportCsv() {
@@ -313,12 +442,11 @@ async function loadSales() {
   return data;
 }
 
-document.querySelectorAll(".nav-item").forEach((item) => {
-  item.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item").forEach((navItem) => navItem.classList.remove("is-active"));
-    item.classList.add("is-active");
-  });
+window.addEventListener("hashchange", showView);
+window.addEventListener("resize", () => {
+  if (sales.length) renderTrend(filteredSales());
 });
+showView();
 
 elements.month.addEventListener("change", render);
 elements.branch.addEventListener("change", render);
