@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f5f0">
+    <title>Kopi Tuku — Dashboard Penjualan</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <script src="javascript/main.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navigasi utama">
+        <a class="brand" href="#overview" aria-label="Kopi Tuku, beranda">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none"><path d="M10 16h18v11a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7V16Z" stroke="currentColor" stroke-width="2.2"/><path d="M28 19h2.5a4.5 4.5 0 0 1 0 9H28M15 11c-1-2 2-2 1-4m7 4c-1-2 2-2 1-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </span>
+          <span class="brand-copy"><strong>kopi tuku</strong><small>SALES INTELLIGENCE</small></span>
+        </a>
+
+        <div class="nav-label">MENU</div>
+        <nav class="main-nav">
+          <a class="nav-item is-active" href="#overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            <span>Ringkasan</span>
+          </a>
+          <a class="nav-item" href="#trend">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6"/><path d="M16 7h3v3"/></svg>
+            <span>Tren penjualan</span>
+          </a>
+          <a class="nav-item" href="#products">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="M7 15h3v-4H7zm6 0h3V8h-3zm6 0h2V5h-2z"/></svg>
+            <span>Produk</span>
+          </a>
+          <a class="nav-item" href="#transactions">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2-4-2V6a2 2 0 0 1 2-2Z"/><path d="M9 9h6m-6 4h6"/></svg>
+            <span>Transaksi</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-note">
+            <span class="note-icon" aria-hidden="true">✦</span>
+            <p>Data penjualan<br><strong>selalu terpantau.</strong></p>
+          </div>
+          <div class="profile">
+            <div class="avatar">KT</div>
+            <div class="profile-copy"><strong>Tim Tuku</strong><span>Admin dashboard</span></div>
+            <span class="profile-menu" aria-hidden="true">···</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Dashboard</span><span class="breadcrumb-separator">/</span><strong>Ringkasan</strong></div>
+          <div class="topbar-right">
+            <span class="live-status"><span></span> Data simulasi</span>
+            <div class="topbar-date" id="today-label">—</div>
+          </div>
+        </header>
+
+        <section class="page-intro">
+          <div>
+            <p class="eyebrow">MONITORING PENJUALAN</p>
+            <h1>Halo, Tim Tuku <span aria-hidden="true">☕</span></h1>
+            <p class="intro-copy">Pantau performa dan tren penjualan kopi Tuku dalam satu tempat.</p>
+          </div>
+          <button class="export-button" id="export-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4"/></svg>
+            <span>Unduh laporan</span>
+          </button>
+        </section>
+
+        <section class="filters" aria-label="Filter dashboard">
+          <div class="filter-heading"><span class="filter-icon" aria-hidden="true">≡</span><span>Filter data</span></div>
+          <label class="filter-control">
+            <span>Periode</span>
+            <select id="month-filter" aria-label="Filter periode"></select>
+          </label>
+          <label class="filter-control">
+            <span>Cabang</span>
+            <select id="branch-filter" aria-label="Filter cabang"></select>
+          </label>
+          <button class="reset-filter" id="reset-filter" type="button">Atur ulang</button>
+          <div class="data-period" id="data-period">Memuat data...</div>
+        </section>
+
+        <div class="error-banner" id="error-banner" role="alert" hidden></div>
+
+        <section class="kpi-grid" aria-label="Ringkasan metrik">
+          <article class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Total pendapatan</span><span class="kpi-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM4 10h16M8 15h3"/><path d="M7 4h12v3"/></svg></span></div>
+            <div class="kpi-value" id="revenue-value">—</div>
+            <div class="kpi-foot"><span class="kpi-dot green-dot"></span><span id="revenue-caption">Dari seluruh transaksi</span></div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Produk terjual</span><span class="kpi-icon orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Zm3 0a4 4 0 0 1 8 0M9 12v4m6-4v4"/></svg></span></div>
+            <div class="kpi-value" id="units-value">—</div>
+            <div class="kpi-foot"><span class="kpi-dot orange-dot"></span><span>Unit dari semua kategori</span></div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Jumlah transaksi</span><span class="kpi-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h4"/></svg></span></div>
+            <div class="kpi-value" id="transactions-value">—</div>
+            <div class="kpi-foot"><span class="kpi-dot blue-dot"></span><span>Catatan transaksi tercatat</span></div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Rata-rata transaksi</span><span class="kpi-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m5-14.5C17 5 15 4 12 4S7 5.5 7 8s2 3.5 5 4 5 1.5 5 4-2 4-5 4-5-1-5-2.5"/></svg></span></div>
+            <div class="kpi-value" id="average-value">—</div>
+            <div class="kpi-foot"><span class="kpi-dot purple-dot"></span><span>Rata-rata nilai per transaksi</span></div>
+          </article>
+        </section>
+
+        <section class="analytics-grid">
+          <article class="panel trend-panel" id="trend">
+            <div class="panel-heading">
+              <div><h2>Tren penjualan</h2><p id="trend-subtitle">Pergerakan pendapatan dari waktu ke waktu</p></div>
+              <div class="chart-legend"><span class="legend-swatch"></span>Pendapatan</div>
+            </div>
+            <div class="chart-summary"><strong id="trend-total">—</strong><span id="trend-caption">total pendapatan dalam periode</span></div>
+            <div class="chart-container" id="trend-chart" role="img" aria-label="Grafik tren pendapatan"></div>
+          </article>
+          <article class="panel category-panel">
+            <div class="panel-heading">
+              <div><h2>Kontribusi kategori</h2><p>Komposisi pendapatan berdasarkan kategori</p></div>
+              <button class="more-button" type="button" aria-label="Informasi kategori">···</button>
+            </div>
+            <div class="donut-wrap">
+              <div class="donut-chart" id="category-chart" role="img" aria-label="Grafik kontribusi kategori"><div class="donut-center"><strong id="category-total">—</strong><span>pendapatan</span></div></div>
+            </div>
+            <div class="category-legend" id="category-legend"></div>
+          </article>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel products-panel" id="products">
+            <div class="panel-heading">
+              <div><h2>Produk terlaris</h2><p>Urutan produk berdasarkan jumlah terjual</p></div>
+              <span class="unit-badge">Unit</span>
+            </div>
+            <div class="product-list" id="product-list"></div>
+          </article>
+          <article class="panel transactions-panel" id="transactions">
+            <div class="panel-heading">
+              <div><h2>Transaksi terbaru</h2><p>Aktivitas penjualan yang tercatat</p></div>
+              <a class="text-link" href="#transactions">Lihat semua <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>PRODUK</th><th>CABANG</th><th>TANGGAL</th><th>JUMLAH</th></tr></thead>
+                <tbody id="transaction-rows"></tbody>
+              </table>
+              <div class="empty-state" id="empty-state" hidden>Tidak ada transaksi untuk filter ini.</div>
+            </div>
+          </article>
+        </section>
+        <footer class="page-footer"><span>© 2026 Kopi Tuku · Dashboard internal</span><span>Data diperbarui sesuai dataset</span></footer>
+      </main>
+    </div>
+  </body>
+</html>
